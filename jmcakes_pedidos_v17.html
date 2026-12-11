@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JM Cakes - Controle de Pedidos</title>
+<style>
+:root{--bg:#f8f7f4;--card:#fff;--tx:#1f1c18;--mut:#716b63;--pri:#0f5c4c;--acc:#b86b35;--bd:#e6e2da;--dan:#b03a2e;--danbg:#fadbd8;--ok:#15803d;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--info:#0369a1;--infobg:#e0f2fe}
+body.dark{--bg:#161513;--card:#211f1c;--tx:#f4f1ea;--mut:#9e968b;--pri:#10b981;--bd:#33302b;--dan:#ef4444;--danbg:#3b1a1a;--ok:#22c55e;--okbg:#143321;--warn:#f59e0b;--warnbg:#382610;--info:#38bdf8;--infobg:#122c3d}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);padding-bottom:84px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--bg);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--bd)}
+.brand h1{margin:0;font-family:Georgia,serif;font-size:22px}
+.brand span{display:block;font-size:10px;letter-spacing:2px;color:var(--mut);font-weight:700}
+.hacts{display:flex;gap:8px}
+.ibtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;position:absolute;top:6px;right:6px}
+.dot.off{background:#f59e0b}
+main{padding:16px;max-width:600px;margin:0 auto}
+.sec{display:none}.sec.active{display:block}
+h2{font-family:Georgia,serif;font-size:26px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.7px;color:var(--mut);text-transform:uppercase}
+.val{font-size:28px;font-weight:800;margin:6px 0 2px}
+.btn{width:100%;padding:13px;border-radius:12px;border:none;background:var(--pri);color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-out{background:var(--card);border:1px solid var(--bd);color:var(--tx)}
+.btn-dan{background:var(--danbg);color:var(--dan)}
+.btn-sm{padding:8px 12px;font-size:13px;border-radius:10px;width:auto}
+.fg{margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px;outline:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.b-novo{background:var(--infobg);color:var(--info)}
+.b-prod{background:var(--warnbg);color:var(--warn)}
+.b-ok{background:var(--okbg);color:var(--ok)}
+.b-dan{background:var(--danbg);color:var(--dan)}
+.item-box{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.st-pill{padding:8px 13px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px;font-weight:600;cursor:pointer}
+.st-pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 2px 10px;z-index:30}
+.nbtn{background:none;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;cursor:pointer;padding:4px}
+.nbtn.active{color:var(--pri)}
+.nbtn span{font-size:19px;pointer-events:none}
+.mbk{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:center;justify-content:center;padding:16px}
+.mbk.open{display:flex}
+.mbox{background:var(--card);border-radius:20px;padding:20px;width:100%;max-width:420px}
+#lock{display:none;position:fixed;inset:0;background:var(--bg);z-index:999;align-items:center;justify-content:center;padding:20px}
+#lock.active{display:flex}
+.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#1f1c18;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;z-index:2000;display:none}
+.cbox{height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.msg{padding:9px 13px;border-radius:14px;font-size:14px;max-width:85%}
+.msg.bot{background:var(--bg);border:1px solid var(--bd);align-self:flex-start}
+.msg.usr{background:var(--pri);color:#fff;align-self:flex-end}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<div id="lock">
+  <div class="mbox" style="text-align:center">
+    <div style="font-size:34px">🍰</div>
+    <h3 style="margin:6px 0">JM Cakes</h3>
+    <p class="sub">Digite seu usuário e senha</p>
+    <div class="fg" style="text-align:left"><label>Usuário</label><input id="lUser"></div>
+    <div class="fg" style="text-align:left"><label>Senha</label><input type="password" id="lPass"></div>
+    <button type="button" class="btn" id="btnLogin">Entrar</button>
+    <p id="lErr" style="color:var(--dan);font-size:13px;display:none">Usuário ou senha incorretos</p>
+  </div>
+</div>
+
+<header>
+  <div class="brand"><h1>JM Cakes</h1><span>CONTROLE DE PEDIDOS</span></div>
+  <div class="hacts">
+    <button type="button" class="ibtn" id="openNuvem">☁️<span id="dotNuvem" class="dot"></span></button>
+    <button type="button" class="ibtn" id="openSenha">🍰</button>
+    <button type="button" class="ibtn" id="togTema">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- PAINEL -->
+  <section id="sec-painel" class="sec active">
+    <div class="sub" id="dataHoje" style="margin-bottom:2px"></div>
+    <h2>Painel</h2>
+    <button type="button" class="btn" id="btnIrNovo" style="margin:10px 0 14px">+ Novo pedido</button>
+
+    <div class="card">
+      <div class="lbl">Pedidos em aberto</div>
+      <div class="val" id="pAbertos">0</div>
+      <div class="sub" style="margin:0">Novos, em produção e prontos</div>
+    </div>
+    <div class="card">
+      <div class="lbl">Entregas de hoje</div>
+      <div class="val" id="pHoje">0</div>
+      <div class="sub" style="margin:0" id="pHojeSub">Nada para hoje</div>
+    </div>
+    <div class="card">
+      <div class="lbl">A receber</div>
+      <div class="val" id="pReceber" style="color:var(--dan)">R$ 0,00</div>
+      <div class="sub" style="margin:0" id="pReceberSub">0 pedido(s) com pagamento pendente</div>
+    </div>
+    <div class="card">
+      <div class="lbl">Recebido no mês</div>
+      <div class="val" id="pRecebido" style="color:var(--ok)">R$ 0,00</div>
+      <div class="sub" style="margin:0" id="pMesNome">dezembro</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px">
+      <strong style="font-family:Georgia,serif;font-size:19px">Próximas entregas</strong>
+      <button type="button" class="btn-out btn-sm" id="btnVerTodos" style="border:none;color:var(--pri);font-weight:700">Ver todos os pedidos</button>
+    </div>
+    <div id="boxProximas"></div>
+
+    <strong style="font-family:Georgia,serif;font-size:19px;display:block;margin:16px 0 8px">Últimos pedidos</strong>
+    <div id="boxUltimos"></div>
+  </section>
+
+  <!-- NOVO PEDIDO -->
+  <section id="sec-novo" class="sec">
+    <h2>Novo pedido</h2>
+    <div class="sub">Escolha os sabores, os pedaços ou o bolo inteiro na forma pequena ou grande.</div>
+
+    <div class="card">
+      <strong style="font-family:Georgia,serif;font-size:17px;display:block;margin-bottom:10px">Cliente e entrega</strong>
+      <div class="fg"><label>Nome do cliente *</label><input id="nCli" placeholder="Ex: Marina Alves"></div>
+      <div class="fg"><label>Telefone / WhatsApp</label><input id="nTel" type="tel" placeholder="(11) 90000-0000"></div>
+      <div class="fg"><label>Data de entrega *</label><input id="nData" type="date"></div>
+      <div class="fg" style="margin:0"><label>Observações</label><textarea id="nObs" rows="2" placeholder="Recheio, endereço, horário de entrega..."></textarea></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <strong style="font-family:Georgia,serif;font-size:17px">Itens do pedido</strong>
+        <button type="button" class="btn btn-out btn-sm" id="btnAddItem">+ Adicionar</button>
+      </div>
+      <div id="itensContainer"></div>
+    </div>
+
+    <div class="card">
+      <strong style="font-family:Georgia,serif;font-size:17px;display:block;margin-bottom:8px">Resumo</strong>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span class="lbl">TOTAL</span>
+        <span style="font-size:24px;font-weight:800" id="novoTotal">R$ 0,00</span>
+      </div>
+      <button type="button" class="btn" id="btnRegPedido">Registrar pedido</button>
+      <div class="sub" style="text-align:center;margin:8px 0 0;font-size:12px">O pagamento pode ser dado baixa depois, na tela do pedido.</div>
+    </div>
+  </section>
+
+  <!-- LISTA PEDIDOS -->
+  <section id="sec-pedidos" class="sec">
+    <h2>Pedidos</h2>
+    <div class="sub">Toque em um pedido para dar baixa ou atualizar andamento</div>
+    <div class="fg"><input id="buscaPed" placeholder="Buscar cliente ou sabor..."></div>
+    <div id="listaPedidos"></div>
+  </section>
+
+  <!-- DETALHE DO PEDIDO -->
+  <section id="sec-detalhe" class="sec">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <button type="button" class="btn-out btn-sm" id="btnVoltarPed" style="border:none;font-weight:700">← Pedidos</button>
+      <button type="button" class="btn-out btn-sm" id="btnExcluirPed" style="border:none;color:var(--dan);font-weight:700">Excluir pedido</button>
+    </div>
+    <div id="detHeader"></div>
+    <div class="card" id="detItens"></div>
+    <div class="card" id="detPag"></div>
+    <div class="card">
+      <strong style="font-family:Georgia,serif;font-size:17px;display:block;margin-bottom:4px">Andamento</strong>
+      <div class="sub" style="margin-bottom:10px">Atualize conforme o bolo avança na produção.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" id="detStatusBtns"></div>
+    </div>
+  </section>
+
+  <!-- IA MÁRCIA -->
+  <section id="sec-ia" class="sec">
+    <h2>IA Márcia</h2>
+    <div class="sub">Assistente da JM Cakes</div>
+    <div class="card">
+      <div class="cbox" id="cbox"><div class="msg bot">Olá! Pergunte sobre valores a receber, pedidos em aberto ou peça uma mensagem para o cliente!</div></div>
+      <div style="display:flex;gap:8px"><input id="cIn" placeholder="Escreva aqui..."><button type="button" class="btn btn-sm" id="btnIA">Enviar</button></div>
+    </div>
+  </section>
+
+  <!-- VALORES -->
+  <section id="sec-valores" class="sec">
+    <h2>Valores</h2>
+    <div class="sub">Preços por Pedaço, Forma Pequena e Forma Grande</div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:8px">Editar ou Adicionar Sabor</div>
+      <div class="fg"><input id="vNome" placeholder="Nome do sabor"></div>
+      <div class="g2" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:8px">
+        <div><label>Pedaço</label><input id="vPed" type="number" step="0.01" placeholder="12.00"></div>
+        <div><label>F. Pequena</label><input id="vPeq" type="number" step="0.01" placeholder="65.00"></div>
+        <div><label>F. Grande</label><input id="vGra" type="number" step="0.01" placeholder="95.00"></div>
+      </div>
+      <button type="button" class="btn btn-sm" style="width:100%" id="btnSalvarSabor">Salvar Sabor</button>
+    </div>
+    <div id="listaSabores"></div>
+  </section>
+</main>
+
+<!-- MODAL NUVEM -->
+<div id="mNuvem" class="mbk"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>☁️ Sincronização Nuvem</strong><button type="button" class="ibtn" id="cNuvem">✕</button></div>
+  <div class="item-box" style="font-size:13px">Conectado na loja <strong>jmcakes</strong> (sincronia automática a cada 10s).</div>
+  <div class="fg"><label>Código da Loja</label><input id="inLoja" value="jmcakes"></div>
+  <button type="button" class="btn" id="btnSync">Sincronizar Agora</button>
+</div></div>
+
+<!-- MODAL SENHA -->
+<div id="mSenha" class="mbk"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>👤 Usuário & Senha</strong><button type="button" class="ibtn" id="cSenha">✕</button></div>
+  <div class="item-box" id="stSenha" style="font-size:13px">Status: <strong>Acesso livre.</strong></div>
+  <div class="fg"><label>Usuário</label><input id="cfgU" placeholder="Ex: JmCakes"></div>
+  <div class="fg"><label>Senha</label><input type="password" id="cfgP" placeholder="Digite a senha"></div>
+  <div style="display:flex;gap:8px">
+    <button type="button" class="btn" style="flex:2" id="btnSaveAuth">Salvar Senha</button>
+    <button type="button" class="btn btn-dan" style="flex:1" id="btnDelAuth">Remover</button>
+  </div>
+</div></div>
+
+<nav>
+  <button type="button" class="nbtn active" data-t="painel"><span>🏠</span>Painel</button>
+  <button type="button" class="nbtn" data-t="novo"><span>➕</span>Novo</button>
+  <button type="button" class="nbtn" data-t="pedidos"><span>📋</span>Pedidos</button>
+  <button type="button" class="nbtn" data-t="ia"><span>✨</span>IA Márcia</button>
+  <button type="button" class="nbtn" data-t="valores"><span>🎂</span>Valores</button>
+</nav>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var mem = {};
+  function getS(k){ try{ var v=localStorage.getItem(k); return v!==null?v:(mem[k]||null); }catch(e){ return mem[k]||null; } }
+  function setS(k,v){ mem[k]=v; try{ localStorage.setItem(k,v); }catch(e){} }
+  function delS(k){ delete mem[k]; try{ localStorage.removeItem(k); }catch(e){} }
+  function fmt(v){ return "R$ " + Number(v||0).toFixed(2).replace(".",","); }
+
+  var SABORES_INIT = [
+    {nome:"Abacaxi", pedaco:12, pequena:65, grande:95},
+    {nome:"Bem casado", pedaco:12, pequena:65, grande:95},
+    {nome:"Brigadeiro", pedaco:12, pequena:65, grande:95},
+    {nome:"Brigadeiro com creme de cereja", pedaco:12, pequena:75, grande:110},
+    {nome:"Brigadeiro com doce de leite", pedaco:12, pequena:70, grande:105},
+    {nome:"Brigadeiro com maracujá", pedaco:12, pequena:70, grande:105},
+    {nome:"Brigadeiro com ninho", pedaco:12, pequena:70, grande:105},
+    {nome:"Leite ninho", pedaco:12, pequena:65, grande:95},
+    {nome:"Maracujá", pedaco:12, pequena:65, grande:95},
+    {nome:"Ninho com morango", pedaco:12, pequena:75, grande:110},
+    {nome:"Prestígio", pedaco:12, pequena:65, grande:95}
+  ];
+
+  var st = { loja:"jmcakes", sabores:JSON.parse(JSON.stringify(SABORES_INIT)), pedidos:[], auth:null, up:0 };
+  var pedAbertoId = null;
+  var rascunhoItens = [{ sabor:"", opcao:"pedaco", qtd:1 }];
+
+  function toast(m){
+    var t=document.getElementById("toast"); t.textContent=m; t.style.display="block";
+    clearTimeout(window._tt); window._tt=setTimeout(function(){t.style.display="none";},2500);
+  }
+
+  function load(){
+    var raw=getS("jmc_v17");
+    if(raw){ try{ var p=JSON.parse(raw); if(p){ st=Object.assign(st,p); if(!st.sabores||!st.sabores.length) st.sabores=JSON.parse(JSON.stringify(SABORES_INIT)); if(!st.pedidos) st.pedidos=[]; } }catch(e){} }
+    var a=getS("jmc_auth17"); if(a){ try{ st.auth=JSON.parse(a); }catch(e){} }
+  }
+  function save(){ st.up=Date.now(); setS("jmc_v17",JSON.stringify(st)); }
+
+  var CLOUD="https://kvdb.io/A9xJmCakes2026SyncKey/";
+  function pushCloud(){
+    try{ fetch(CLOUD+(st.loja||"jmcakes"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(st)}).catch(function(){}); }catch(e){}
+  }
+  function syncCloud(manual){
+    var lj=(document.getElementById("inLoja").value||"jmcakes").trim().toLowerCase().replace(/[^a-z0-9_-]/g,"")||"jmcakes";
+    st.loja=lj;
+    var dot=document.getElementById("dotNuvem");
+    try{
+      fetch(CLOUD+lj,{method:"GET",cache:"no-store"}).then(function(r){
+        if(r.ok) return r.json().then(function(rem){
+          if(rem && rem.up && rem.up>st.up){
+            st.sabores=rem.sabores||st.sabores; st.pedidos=rem.pedidos||st.pedidos;
+            if(rem.auth!==undefined) st.auth=rem.auth; st.up=rem.up;
+            setS("jmc_v17",JSON.stringify(st));
+            if(st.auth) setS("jmc_auth17",JSON.stringify(st.auth));
+            renderAll(); upAuthBanner();
+          } else if(st.up>((rem&&rem.up)||0)) pushCloud();
+          dot.classList.remove("off"); if(manual) toast("Nuvem sincronizada!");
+        });
+        else if(r.status===404){ pushCloud(); dot.classList.remove("off"); if(manual) toast("Loja conectada na nuvem!"); }
+        else{ dot.classList.add("off"); if(manual) toast("Abra pelo link HTTPS do GitHub Pages para sincronizar."); }
+      }).catch(function(){ dot.classList.add("off"); if(manual) toast("Modo offline ativo."); });
+    }catch(e){}
+  }
+
+  function goTab(t){
+    var secs=document.querySelectorAll(".sec");
+    for(var i=0;i<secs.length;i++) secs[i].classList.remove("active");
+    var el=document.getElementById("sec-"+t); if(el) el.classList.add("active");
+    var btns=document.querySelectorAll(".nbtn");
+    for(var j=0;j<btns.length;j++){
+      if(btns[j].getAttribute("data-t")===t) btns[j].classList.add("active"); else btns[j].classList.remove("active");
+    }
+  }
+
+  function precoUnit(saborNome, opcao){
+    for(var i=0;i<st.sabores.length;i++){
+      if(st.sabores[i].nome===saborNome) return Number(st.sabores[i][opcao]||0);
+    }
+    return 0;
+  }
+  function nomeOpcao(op){
+    if(op==="pedaco") return "pedaço";
+    if(op==="pequena") return "forma pequena";
+    return "forma grande";
+  }
+
+  function renderNovoItens(){
+    var cont=document.getElementById("itensContainer");
+    cont.innerHTML="";
+    var totalGeral=0;
+
+    rascunhoItens.forEach(function(it, idx){
+      var unit=precoUnit(it.sabor, it.opcao);
+      var sub=unit*(Number(it.qtd)||0);
+      totalGeral+=sub;
+
+      var box=document.createElement("div");
+      box.className="item-box";
+
+      var optsSab='<option value="">Escolha o sabor</option>' + st.sabores.map(function(s){
+        return '<option value="'+s.nome+'"'+(it.sabor===s.nome?' selected':'')+'>'+s.nome+'</option>';
+      }).join("");
+
+      box.innerHTML=
+        '<div class="fg"><label>Sabor</label><select class="sel-sab">'+optsSab+'</select></div>'+
+        '<div class="fg"><label>Opção</label><select class="sel-op">'+
+          '<option value="pedaco"'+(it.opcao==="pedaco"?' selected':'')+'>Pedaço</option>'+
+          '<option value="pequena"'+(it.opcao==="pequena"?' selected':'')+'>Bolo inteiro · forma pequena</option>'+
+          '<option value="grande"'+(it.opcao==="grande"?' selected':'')+'>Bolo inteiro · forma grande</option>'+
+        '</select></div>'+
+        '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px">'+
+          '<div style="width:90px"><label>Qtd.</label><input type="number" min="1" class="in-qtd" value="'+it.qtd+'"></div>'+
+          '<div style="flex:1;font-size:13px;color:var(--mut);padding-bottom:10px">'+(it.sabor ? fmt(unit)+' cada · <strong>'+fmt(sub)+'</strong>' : 'Escolha um sabor para ver o preço')+'</div>'+
+          (rascunhoItens.length>1 ? '<button type="button" class="btn-out btn-sm btn-del-it" style="color:var(--dan)">🗑️</button>' : '')+
+        '</div>';
+
+      box.querySelector(".sel-sab").addEventListener("change",function(e){ rascunhoItens[idx].sabor=e.target.value; renderNovoItens(); });
+      box.querySelector(".sel-op").addEventListener("change",function(e){ rascunhoItens[idx].opcao=e.target.value; renderNovoItens(); });
+      box.querySelector(".in-qtd").addEventListener("input",function(e){ rascunhoItens[idx].qtd=Math.max(1,parseInt(e.target.value)||1); renderNovoItens(); });
+      var delBtn=box.querySelector(".btn-del-it");
+      if(delBtn) delBtn.addEventListener("click",function(){ rascunhoItens.splice(idx,1); renderNovoItens(); });
+
+      cont.appendChild(box);
+    });
+    document.getElementById("novoTotal").textContent=fmt(totalGeral);
+  }
+
+  function badgeStatus(s){
+    if(s==="Entregue") return '<span class="badge b-ok">Entregue</span>';
+    if(s==="Cancelado") return '<span class="badge b-dan">Cancelado</span>';
+    if(s==="Pronto") return '<span class="badge b-ok">Pronto</span>';
+    if(s==="Em produção") return '<span class="badge b-prod">Em produção</span>';
+    return '<span class="badge b-novo">Novo</span>';
+  }
+
+  function cardPedidoHTML(p){
+    var falta=Math.max(0, Number(p.total)-Number(p.recebido||0));
+    var pago = falta<=0 && Number(p.total)>0;
+    var resumoItens = p.itens.map(function(i){ return i.qtd+"× "+i.sabor+" ("+nomeOpcao(i.opcao)+")"; }).join(" · ");
+    var dt = p.data ? p.data.split("-").reverse().slice(0,2).join("/") : "";
+
+    var d=document.createElement("div");
+    d.className="card";
+    d.style.cursor="pointer";
+    d.innerHTML=
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">'+
+        '<div><strong style="font-size:17px">'+p.cliente+'</strong><div style="font-size:13px;color:var(--mut);margin-top:3px">'+resumoItens+'</div></div>'+
+        '<div style="text-align:right"><strong style="font-size:16px">'+fmt(p.total)+'</strong><div style="font-size:12px;color:var(--mut)">'+(Number(p.recebido)>0?'Recebido '+fmt(p.recebido):'Nada recebido')+'</div></div>'+
+      '</div>'+
+      '<div style="display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap">'+
+        badgeStatus(p.status)+
+        (pago?'<span class="badge b-ok">Pago</span>':'<span class="badge b-dan">A receber</span>')+
+        '<span style="font-size:12px;color:var(--mut)">📅 Entrega '+dt+'</span>'+
+      '</div>';
+    d.addEventListener("click",function(){ abrirDetalhe(p.id); });
+    return d;
+  }
+
+  function abrirDetalhe(id){
+    pedAbertoId=id;
+    var p=st.pedidos.find(function(x){return x.id===id;});
+    if(!p) return;
+    var falta=Math.max(0, Number(p.total)-Number(p.recebido||0));
+    var pago=falta<=0 && Number(p.total)>0;
+    var dt=p.data?p.data.split("-").reverse().slice(0,2).join("/"):"";
+
+    document.getElementById("detHeader").innerHTML=
+      '<h2 style="margin-bottom:4px">'+p.cliente+'</h2>'+
+      '<div class="sub" style="margin-bottom:8px">'+(p.telefone?'📞 '+p.telefone+' · ':'')+'Entrega em '+dt+(p.obs?' · 📝 '+p.obs:'')+'</div>'+
+      '<div class="lbl">TOTAL DO PEDIDO</div>'+
+      '<div class="val" style="margin:2px 0 8px">'+fmt(p.total)+'</div>'+
+      '<div style="display:flex;gap:6px;margin-bottom:14px">'+badgeStatus(p.status)+(pago?'<span class="badge b-ok">Pago</span>':'<span class="badge b-dan">A receber</span>')+'</div>';
+
+    var itensHtml='<strong style="font-family:Georgia,serif;font-size:17px;display:block;margin-bottom:10px">Itens</strong>';
+    p.itens.forEach(function(i){
+      itensHtml+='<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)">'+
+        '<div><strong>'+i.sabor+'</strong><div style="font-size:12px;color:var(--mut)">'+i.qtd+' × '+nomeOpcao(i.opcao)+' · '+fmt(i.unit)+' cada</div></div>'+
+        '<strong>'+fmt(i.sub)+'</strong></div>';
+    });
+    itensHtml+='<div style="padding-top:10px;font-size:14px">'+
+      '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--mut)">Total</span><strong>'+fmt(p.total)+'</strong></div>'+
+      '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--mut)">Recebido</span><span style="color:var(--ok)">'+fmt(p.recebido||0)+'</span></div>'+
+      '<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Falta receber</span><strong style="color:'+(falta>0?'var(--dan)':'var(--ok)')+'">'+fmt(falta)+'</strong></div>'+
+    '</div>';
+    document.getElementById("detItens").innerHTML=itensHtml;
+
+    var pagBox=document.getElementById("detPag");
+    pagBox.innerHTML='<strong style="font-family:Georgia,serif;font-size:17px;display:block;margin-bottom:4px">Pagamento</strong>'+
+      '<div class="sub" style="margin-bottom:10px">'+(falta>0?'Falta receber '+fmt(falta)+'.':'Pagamento totalmente quitado!')+'</div>'+
+      (falta>0?'<button type="button" class="btn" id="btnDarBaixa">Dar baixa no pagamento</button>':'');
+    var bBaixa=document.getElementById("btnDarBaixa");
+    if(bBaixa) bBaixa.addEventListener("click",function(){
+      p.recebido=Number(p.total);
+      save(); pushCloud(); abrirDetalhe(p.id); renderAll(); toast("Pagamento registrado!");
+    });
+
+    var stBox=document.getElementById("detStatusBtns");
+    stBox.innerHTML="";
+    ["Novo","Em produção","Pronto","Entregue","Cancelado"].forEach(function(s){
+      var b=document.createElement("button");
+      b.type="button"; b.className="st-pill"+(p.status===s?" on":""); b.textContent=s;
+      b.addEventListener("click",function(){
+        p.status=s; save(); pushCloud(); abrirDetalhe(p.id); renderAll(); toast("Status: "+s);
+      });
+      stBox.appendChild(b);
+    });
+
+    goTab("detalhe");
+  }
+
+  function renderAll(){
+    var hojeISO=new Date().toISOString().slice(0,10);
+    var mesAtual=hojeISO.slice(0,7);
+
+    var abertos=st.pedidos.filter(function(p){ return p.status!=="Entregue" && p.status!=="Cancelado"; });
+    var hojePeds=abertos.filter(function(p){ return p.data===hojeISO; });
+    var pendentesPag=st.pedidos.filter(function(p){ return p.status!=="Cancelado" && (Number(p.total)-Number(p.recebido||0))>0; });
+    var totalReceber=pendentesPag.reduce(function(a,p){ return a+(Number(p.total)-Number(p.recebido||0)); },0);
+    var recebidoMes=st.pedidos.filter(function(p){ return p.status!=="Cancelado" && p.data && p.data.indexOf(mesAtual)===0; })
+      .reduce(function(a,p){ return a+Number(p.recebido||0); },0);
+
+    document.getElementById("pAbertos").textContent=abertos.length;
+    document.getElementById("pHoje").textContent=hojePeds.length;
+    document.getElementById("pHojeSub").textContent=hojePeds.length>0 ? hojePeds.length+" pedido(s) para hoje" : "Nada para hoje";
+    document.getElementById("pReceber").textContent=fmt(totalReceber);
+    document.getElementById("pReceberSub").textContent=pendentesPag.length+" pedido(s) com pagamento pendente";
+    document.getElementById("pRecebido").textContent=fmt(recebidoMes);
+
+    var bxProx=document.getElementById("boxProximas");
+    bxProx.innerHTML="";
+    if(abertos.length===0) bxProx.innerHTML='<div class="card" style="text-align:center;color:var(--mut)">Nenhuma entrega pendente.</div>';
+    else abertos.slice(0,5).forEach(function(p){ bxProx.appendChild(cardPedidoHTML(p)); });
+
+    var bxUlt=document.getElementById("boxUltimos");
+    bxUlt.innerHTML="";
+    if(st.pedidos.length===0) bxUlt.innerHTML='<div class="card" style="text-align:center;color:var(--mut)">Nenhum pedido registrado ainda.</div>';
+    else st.pedidos.slice(0,5).forEach(function(p){ bxUlt.appendChild(cardPedidoHTML(p)); });
+
+    // Lista aba Pedidos
+    var q=(document.getElementById("buscaPed").value||"").toLowerCase();
+    var lp=document.getElementById("listaPedidos"); lp.innerHTML="";
+    var fil=st.pedidos.filter(function(p){
+      return p.cliente.toLowerCase().indexOf(q)!==-1 || p.itens.some(function(i){return i.sabor.toLowerCase().indexOf(q)!==-1;});
+    });
+    if(fil.length===0) lp.innerHTML='<div class="card" style="text-align:center;color:var(--mut)">Nenhum pedido encontrado.</div>';
+    else fil.forEach(function(p){ lp.appendChild(cardPedidoHTML(p)); });
+
+    // Lista Sabores
+    var ls=document.getElementById("listaSabores"); ls.innerHTML="";
+    st.sabores.forEach(function(s){
+      var c=document.createElement("div"); c.className="card";
+      c.style.cssText="display:flex;justify-content:space-between;align-items:center";
+      c.innerHTML='<div><strong>'+s.nome+'</strong><div style="font-size:12px;color:var(--mut);margin-top:3px">Pedaço: '+fmt(s.pedaco)+' · Peq: '+fmt(s.pequena)+' · Gra: '+fmt(s.grande)+'</div></div>';
+      var b=document.createElement("button"); b.type="button"; b.className="btn-out btn-sm"; b.textContent="Editar";
+      b.addEventListener("click",function(){
+        document.getElementById("vNome").value=s.nome;
+        document.getElementById("vPed").value=s.pedaco;
+        document.getElementById("vPeq").value=s.pequena;
+        document.getElementById("vGra").value=s.grande;
+        toast("Editando "+s.nome);
+      });
+      c.appendChild(b); ls.appendChild(c);
+    });
+  }
+
+  function upAuthBanner(){
+    var b=document.getElementById("stSenha");
+    if(st.auth && st.auth.u && st.auth.p){
+      b.innerHTML='Status: <strong style="color:var(--ok)">Bloqueio ativo</strong> ('+st.auth.u+')';
+      document.getElementById("cfgU").value=st.auth.u;
+      document.getElementById("cfgP").value=st.auth.p;
+    } else b.innerHTML='Status: <strong>Acesso livre.</strong>';
+  }
+
+  // Eventos
+  var nbtns=document.querySelectorAll(".nbtn");
+  for(var i=0;i<nbtns.length;i++)(function(b){ b.addEventListener("click",function(){ goTab(b.getAttribute("data-t")); }); })(nbtns[i]);
+
+  document.getElementById("btnIrNovo").addEventListener("click",function(){ goTab("novo"); });
+  document.getElementById("btnVerTodos").addEventListener("click",function(){ goTab("pedidos"); });
+  document.getElementById("btnVoltarPed").addEventListener("click",function(){ goTab("pedidos"); });
+  document.getElementById("btnExcluirPed").addEventListener("click",function(){
+    st.pedidos=st.pedidos.filter(function(x){return x.id!==pedAbertoId;});
+    save(); pushCloud(); renderAll(); goTab("pedidos"); toast("Pedido excluído.");
+  });
+
+  document.getElementById("btnAddItem").addEventListener("click",function(){
+    rascunhoItens.push({sabor:"",opcao:"pedaco",qtd:1}); renderNovoItens();
+  });
+
+  document.getElementById("btnRegPedido").addEventListener("click",function(){
+    var cli=(document.getElementById("nCli").value||"").trim();
+    var tel=(document.getElementById("nTel").value||"").trim();
+    var data=document.getElementById("nData").value;
+    var obs=(document.getElementById("nObs").value||"").trim();
+    var validos=rascunhoItens.filter(function(i){return i.sabor;});
+    if(!cli || !data || validos.length===0){ toast("Preencha cliente, data e pelo menos 1 sabor!"); return; }
+
+    var itensFinal=validos.map(function(i){
+      var u=precoUnit(i.sabor,i.opcao);
+      var q=Number(i.qtd)||1;
+      return {sabor:i.sabor, opcao:i.opcao, qtd:q, unit:u, sub:u*q};
+    });
+    var tot=itensFinal.reduce(function(a,x){return a+x.sub;},0);
+
+    st.pedidos.unshift({
+      id:Date.now(), cliente:cli, telefone:tel, data:data, obs:obs,
+      itens:itensFinal, total:tot, recebido:0, status:"Novo"
+    });
+    document.getElementById("nCli").value="";
+    document.getElementById("nTel").value="";
+    document.getElementById("nObs").value="";
+    rascunhoItens=[{sabor:"",opcao:"pedaco",qtd:1}];
+    save(); pushCloud(); renderNovoItens(); renderAll();
+    toast("Pedido registrado!");
+    goTab("painel");
+  });
+
+  document.getElementById("buscaPed").addEventListener("input",renderAll);
+
+  document.getElementById("btnSalvarSabor").addEventListener("click",function(){
+    var nm=(document.getElementById("vNome").value||"").trim();
+    var pd=parseFloat(document.getElementById("vPed").value)||12;
+    var pq=parseFloat(document.getElementById("vPeq").value)||65;
+    var gr=parseFloat(document.getElementById("vGra").value)||95;
+    if(!nm){ toast("Digite o nome do sabor!"); return; }
+    var idx=st.sabores.findIndex(function(x){return x.nome.toLowerCase()===nm.toLowerCase();});
+    if(idx>=0) st.sabores[idx]={nome:nm,pedaco:pd,pequena:pq,grande:gr};
+    else st.sabores.push({nome:nm,pedaco:pd,pequena:pq,grande:gr});
+    document.getElementById("vNome").value=""; document.getElementById("vPed").value="";
+    document.getElementById("vPeq").value=""; document.getElementById("vGra").value="";
+    save(); pushCloud(); renderNovoItens(); renderAll(); toast("Sabor salvo!");
+  });
+
+  document.getElementById("openNuvem").addEventListener("click",function(){ document.getElementById("mNuvem").classList.add("open"); });
+  document.getElementById("cNuvem").addEventListener("click",function(){ document.getElementById("mNuvem").classList.remove("open"); });
+  document.getElementById("btnSync").addEventListener("click",function(){ syncCloud(true); });
+
+  document.getElementById("openSenha").addEventListener("click",function(){ upAuthBanner(); document.getElementById("mSenha").classList.add("open"); });
+  document.getElementById("cSenha").addEventListener("click",function(){ document.getElementById("mSenha").classList.remove("open"); });
+  document.getElementById("btnSaveAuth").addEventListener("click",function(){
+    var u=(document.getElementById("cfgU").value||"").trim();
+    var p=(document.getElementById("cfgP").value||"").trim();
+    if(!u||!p){ toast("Preencha usuário e senha!"); return; }
+    st.auth={u:u,p:p}; setS("jmc_auth17",JSON.stringify(st.auth));
+    save(); pushCloud(); upAuthBanner(); toast("Senha salva!");
+    setTimeout(function(){ document.getElementById("mSenha").classList.remove("open"); },300);
+  });
+  document.getElementById("btnDelAuth").addEventListener("click",function(){
+    st.auth=null; delS("jmc_auth17"); document.getElementById("cfgU").value=""; document.getElementById("cfgP").value="";
+    save(); pushCloud(); upAuthBanner(); toast("Senha removida!");
+  });
+  document.getElementById("btnLogin").addEventListener("click",function(){
+    var u=(document.getElementById("lUser").value||"").trim();
+    var p=(document.getElementById("lPass").value||"").trim();
+    if(st.auth && u.toLowerCase()===st.auth.u.toLowerCase() && p===st.auth.p){
+      try{ sessionStorage.setItem("jmc_ok17","1"); }catch(e){}
+      document.getElementById("lock").classList.remove("active");
+    } else document.getElementById("lErr").style.display="block";
+  });
+
+  document.getElementById("togTema").addEventListener("click",function(){ document.body.classList.toggle("dark"); });
+
+  function runIA(){
+    var inp=document.getElementById("cIn"), txt=(inp.value||"").trim(); if(!txt) return;
+    var bx=document.getElementById("cbox"); bx.innerHTML+='<div class="msg usr">'+txt+'</div>'; inp.value="";
+    var q=txt.toLowerCase(), resp="";
+    var ab=st.pedidos.filter(function(p){return p.status!=="Entregue"&&p.status!=="Cancelado";});
+    var rec=st.pedidos.reduce(function(a,p){return a+Math.max(0,Number(p.total)-Number(p.recebido||0));},0);
+    if(q.indexOf("receber")!==-1||q.indexOf("falta")!==-1) resp="Você tem "+fmt(rec)+" a receber de clientes.";
+    else if(q.indexOf("aberto")!==-1||q.indexOf("pedido")!==-1) resp="São "+ab.length+" pedido(s) em aberto no momento.";
+    else if(q.indexOf("mensagem")!==-1||q.indexOf("whatsapp")!==-1) resp='Sugestão: "Olá! Passando para confirmar seu bolo gelado na JM Cakes. Já está tudo anotado! 🍰✨"';
+    else resp="Temos "+st.sabores.length+" sabores cadastrados (pedaço R$ 12,00) e "+ab.length+" pedido(s) em aberto.";
+    setTimeout(function(){ bx.innerHTML+='<div class="msg bot">'+resp+'</div>'; bx.scrollTop=bx.scrollHeight; },150);
+  }
+  document.getElementById("btnIA").addEventListener("click",runIA);
+  document.getElementById("cIn").addEventListener("keydown",function(e){ if(e.key==="Enter") runIA(); });
+
+  // Init
+  var hoje=new Date();
+  document.getElementById("dataHoje").textContent=hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  document.getElementById("pMesNome").textContent=hoje.toLocaleDateString("pt-BR",{month:"long"});
+  document.getElementById("nData").value=hoje.toISOString().slice(0,10);
+
+  load();
+  if(st.auth&&st.auth.u&&st.auth.p){
+    try{ if(sessionStorage.getItem("jmc_ok17")!=="1") document.getElementById("lock").classList.add("active"); }catch(e){ document.getElementById("lock").classList.add("active"); }
+  }
+  renderNovoItens();
+  renderAll();
+  upAuthBanner();
+  syncCloud(false);
+  setInterval(function(){ syncCloud(false); },10000);
+});
+</script>
+</body>
+</html>
